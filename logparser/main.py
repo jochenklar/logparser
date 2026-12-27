@@ -11,31 +11,29 @@ from .writer import Writer
 FORMATS = ['json', 'json.gz', 'json.xz', 'csv', 'csv.gz', 'csv.xz', 'sql']
 
 
-def main():
-    load_dotenv(find_dotenv(usecwd=True))
-
+def _build_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument('input_paths', metavar='path', nargs='+',
                         help='Paths to the files to process, can be a pattern using *')
-    parser.add_argument('-f|--format', dest='format', default=os.environ.get('FORMAT'),
+    parser.add_argument('-f', '--format', dest='format', default=os.environ.get('FORMAT'),
                         choices=['json', 'json.gz', 'json.xz', 'csv', 'csv.gz', 'csv.xz', 'sql'],
                         help='Output format, if non is provided, the input is given as output.')
-    parser.add_argument('-h|--host', dest='host', default=os.environ.get('HOST', 'localhost'),
+    parser.add_argument('--host', dest='host', default=os.environ.get('HOST', 'localhost'),
                         help='Host for this log, useful if logs of multiple hosts are'
                              ' aggregated in one place, default: localhost')
-    parser.add_argument('-o|--output-path', dest='output_path', default=os.environ.get('OUTPUT_PATH', '.'),
+    parser.add_argument('-o', '--output-path', dest='output_path', default=os.environ.get('OUTPUT_PATH', '.'),
                         help='Path where the outputs are written to')
-    parser.add_argument('-d|--database', dest='database', default=os.environ.get('DATABASE'),
+    parser.add_argument('-d', '--database', dest='database', default=os.environ.get('DATABASE'),
                         help='Database connection string, e.g. postgresql+psycopg2://username:password@host:port/dbname')
-    parser.add_argument('-g|--geoip2-database', dest='geoip2_database', default=os.environ.get('GEOIP2_DATABASE'),
+    parser.add_argument('-g', '--geoip2-database', dest='geoip2_database', default=os.environ.get('GEOIP2_DATABASE'),
                         help='Path to the geoip2 database')
-    parser.add_argument('-a|--anon', dest='anon', default=os.environ.get('ANON'),
+    parser.add_argument('-a', '--anon', dest='anon', default=os.environ.get('ANON'),
                         choices=['daily', 'weekly', 'monthly', 'eternally'],
                         help='Anonymize the remote hosts (IP adresses), using daily, weekly,'
                              'monthly or eternally unique IDs')
-    parser.add_argument('-s|--salts', dest='salts', default=os.environ.get('SALTS', 'salts'),
+    parser.add_argument('-s', '--salts', dest='salts', default=os.environ.get('SALTS', 'salts'),
                         help='Path where the salts for the anonymization are stored [default: salts]')
-    parser.add_argument('-c|--chunking', dest='chunking', type=int, default=os.environ.get('CHUNKING'),
+    parser.add_argument('-c', '--chunking', dest='chunking', type=int, default=os.environ.get('CHUNKING'),
                         help='Optional chunking used to process the logfiles on low memory machines.')
     parser.add_argument('--noua', dest='noua', action='store_true', default=False,
                         help='Do not use the user agent to compute the anonymized remote host.')
@@ -52,7 +50,12 @@ def main():
     parser.add_argument('--log-file', dest='log_file', default=os.environ.get('LOG_FILE'),
                         help='Path to the log file')
 
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    load_dotenv(find_dotenv(usecwd=True))
+    args = _build_parser().parse_args()
 
     # setup logging
     logging.basicConfig(level=args.log_level.upper(), filename=args.log_file,
